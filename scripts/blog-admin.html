@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>博客文章管理 - RealBlog</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+        }
+
+        textarea#content {
+            min-height: 300px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .file-upload {
+            position: relative;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover {
+            background: #f0f2ff;
+            border-color: #5568d3;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-upload-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .file-upload-text {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .file-upload-hint {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .preview-container {
+            margin-top: 16px;
+            display: none;
+        }
+
+        .preview-container.show {
+            display: block;
+        }
+
+        .preview-item {
+            position: relative;
+            max-width: 300px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #e0e0e0;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .preview-item .remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(255, 59, 48, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 20px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .preview-item .remove-btn:hover {
+            background: rgba(255, 59, 48, 1);
+            transform: scale(1.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .posts-list {
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .posts-list h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .post-item {
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .post-item.draft {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+
+        .post-item-info h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .post-item-info p {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .draft-badge {
+            background: #ffc107;
+            color: #000;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .markdown-hint {
+            background: #e8f4f8;
+            border-left: 4px solid #17a2b8;
+            padding: 12px;
+            margin-top: 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #0c5460;
+        }
+
+        .markdown-hint strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✍️ 博客文章管理</h1>
+            <p>创建和管理博客文章</p>
+        </div>
+
+        <div class="content">
+            <div id="message" class="message"></div>
+
+            <form id="uploadForm">
+                <div class="form-group">
+                    <label for="title">标题 <span class="required">*</span></label>
+                    <input type="text" id="title" name="title" required placeholder="输入文章标题">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">描述</label>
+                    <textarea id="description" name="description" placeholder="输入文章描述（可选，用于 SEO 和摘要）"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="category">分类</label>
+                        <input type="text" id="category" name="category" placeholder="例如：前端开发">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tags">标签</label>
+                        <input type="text" id="tags" name="tags" placeholder="用逗号分隔，例如：JavaScript, React">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="lang">语言</label>
+                        <select id="lang" name="lang">
+                            <option value="">默认</option>
+                            <option value="zh_CN">简体中文</option>
+                            <option value="zh_TW">繁体中文</option>
+                            <option value="en">English</option>
+                            <option value="ja">日本語</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>状态</label>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="draft" name="draft" value="true">
+                            <label for="draft">保存为草稿</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="coverImage">封面图片（可选）</label>
+                    <div class="file-upload" id="fileUpload">
+                        <input type="file" id="coverImage" name="coverImage" accept="image/*">
+                        <div class="file-upload-icon">🖼️</div>
+                        <div class="file-upload-text">点击上传封面图片</div>
+                        <div class="file-upload-hint">支持 JPG、PNG、GIF，最大 10MB</div>
+                    </div>
+                    <div id="previewContainer" class="preview-container"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="content">文章内容 <span class="required">*</span></label>
+                    <textarea id="content" name="content" required placeholder="使用 Markdown 格式编写文章内容..."></textarea>
+                    <div class="markdown-hint">
+                        <strong>💡 Markdown 提示：</strong>
+                        支持标准 Markdown 语法、代码块、数学公式（KaTeX）、GitHub 风格的提示框等。
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">
+                    <span id="btnText">发布文章</span>
+                </button>
+            </form>
+
+            <div class="posts-list">
+                <h2>现有文章</h2>
+                <div id="postsList" class="loading">加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('uploadForm');
+        const fileInput = document.getElementById('coverImage');
+        const previewContainer = document.getElementById('previewContainer');
+        const messageDiv = document.getElementById('message');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const postsList = document.getElementById('postsList');
+
+        let selectedFile = null;
+
+        // 文件选择处理
+        fileInput.addEventListener('change', handleFileSelect);
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedFile = file;
+                displayPreview(file);
+            }
+        }
+
+        function displayPreview(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewContainer.innerHTML = `
+                    <div class="preview-item">
+                        <img src="${e.target.result}" alt="封面预览">
+                        <button type="button" class="remove-btn" onclick="removeFile()">×</button>
+                    </div>
+                `;
+                previewContainer.classList.add('show');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        window.removeFile = function() {
+            selectedFile = null;
+            fileInput.value = '';
+            previewContainer.innerHTML = '';
+            previewContainer.classList.remove('show');
+        };
+
+        // 表单提交
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('title', document.getElementById('title').value);
+            formData.append('description', document.getElementById('description').value);
+            formData.append('content', document.getElementById('content').value);
+            formData.append('tags', document.getElementById('tags').value);
+            formData.append('category', document.getElementById('category').value);
+            formData.append('lang', document.getElementById('lang').value);
+            formData.append('draft', document.getElementById('draft').checked);
+
+            if (selectedFile) {
+                formData.append('coverImage', selectedFile);
+            }
+
+            submitBtn.disabled = true;
+            btnText.textContent = '上传中...';
+
+            try {
+                const response = await fetch('/upload-post', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage(`✅ ${result.message} 文件路径: ${result.path}`, 'success');
+                    form.reset();
+                    selectedFile = null;
+                    previewContainer.innerHTML = '';
+                    previewContainer.classList.remove('show');
+                    loadPostsList();
+                } else {
+                    showMessage(`❌ ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showMessage(`❌ 上传失败: ${error.message}`, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                btnText.textContent = '发布文章';
+            }
+        });
+
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type} show`;
+            setTimeout(() => {
+                messageDiv.classList.remove('show');
+            }, 5000);
+        }
+
+        // 加载现有文章列表
+        async function loadPostsList() {
+            try {
+                const response = await fetch('/api/posts');
+                const data = await response.json();
+
+                if (data.posts.length === 0) {
+                    postsList.innerHTML = '<p style="color: #999; text-align: center;">暂无文章</p>';
+                    return;
+                }
+
+                postsList.innerHTML = data.posts.map(post => `
+                    <div class="post-item ${post.draft ? 'draft' : ''}">
+                        <div class="post-item-info">
+                            <h3>
+                                ${post.title}
+                                ${post.draft ? '<span class="draft-badge">草稿</span>' : ''}
+                            </h3>
+                            <p>Slug: ${post.slug} ${post.published ? `| 发布于: ${post.published}` : ''}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                postsList.innerHTML = '<p style="color: #999;">加载失败</p>';
+            }
+        }
+
+        // 页面加载时获取列表
+        loadPostsList();
+    </script>
+</body>
+</html>
