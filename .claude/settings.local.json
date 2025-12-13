@@ -3,7 +3,12 @@
     "allow": [
       "Bash(pnpm add:*)",
       "Bash(pnpm photo-admin:*)",
-      "Bash(pnpm blog-admin:*)"
+      "Bash(pnpm blog-admin:*)",
+      "Bash(pnpm dev:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(tasklist:*)",
+      "Bash(pnpm astro check:*)"
     ]
   }
 }
